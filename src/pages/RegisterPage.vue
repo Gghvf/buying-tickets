@@ -5,7 +5,7 @@ import UiButton from '../components/UiButton.vue'
 import UiInput from '../components/UiInput.vue'
 import { accounts, findAccount, saveAccounts, signIn } from '../data'
 import {
-  validateFio, validatePhone, validatePassword, validateConfirm, formatPhone,} from '../validation'
+  validateFio, validatePhone, validatePassword, validateConfirm, } from '../validation'
 
 const route = useRoute()
 const router = useRouter()
