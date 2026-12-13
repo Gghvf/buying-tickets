@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import UiInput from '../components/UiInput.vue'
 import { saveTicket } from '../data'
-import {
-  validateCardNumber, validateCvc, validateHolder,
-  formatCard,
-} from '../validation'
+import { validateCardNumber, validateCvc, validateHolder, formatCard } from '../validation'
 import type { Order } from '../data'
 
 const router = useRouter()
@@ -21,6 +17,13 @@ const year = ref('')
 const cvc = ref('')
 const holder = ref('')
 const touched = ref({ number: false, exp: false, cvc: false, holder: false })
+
+function onNumberInput(e: Event) {
+  number.value = formatCard((e.target as HTMLInputElement).value)
+}
+function onHolderInput(e: Event) {
+  holder.value = (e.target as HTMLInputElement).value.toUpperCase().replace(/[^A-Z\s]/g, '')
+}
 
 const errors = computed(() => ({
   number: touched.value.number ? validateCardNumber(number.value) : null,
@@ -79,7 +82,7 @@ function paySaved() {
           :class="['field', { error: errors.number }]"
           placeholder="Номер карты"
           maxlength="19"
-          @input="number = formatCard($event.target.value)"
+          @input="onNumberInput"
           @blur="touched.number = true"
         />
         <span v-if="errors.number" class="field-error">{{ errors.number }}</span>
@@ -114,7 +117,7 @@ function paySaved() {
           v-model="holder"
           :class="['field', { error: errors.holder }]"
           placeholder="Держатель карты"
-          @input="holder = $event.target.value.toUpperCase().replace(/[^A-Z\s]/g, '')"
+          @input="onHolderInput"
           @blur="touched.holder = true"
         />
         <span v-if="errors.holder" class="field-error">{{ errors.holder }}</span>
