@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import UiButton from './UiButton.vue'
-import { user, asset} from '../data'
+import { asset, user, userRole, signOut } from '../data'
 
 const router = useRouter()
 const query = ref('')
@@ -10,11 +10,12 @@ const query = ref('')
 function search() {
   router.push({ path: '/catalog', query: { q: query.value } })
 }
-
 function logout() {
-  user.value = null
-  sessionStorage.removeItem('userName')
+  signOut()
   router.push('/')
+}
+function openAccount() {
+  router.push(userRole.value === 'admin' ? '/admin' : '/profile')
 }
 </script>
 
@@ -22,31 +23,17 @@ function logout() {
   <header>
     <div class="top">
       <img :src="asset('/logo.jpg')" alt="Логотип" class="logo" @click="router.push('/')" />
-
-      <UiButton
-        v-if="user"
-        variant="secondary"
-        class="small user"
-        @click="router.push('/profile')"
-      >
-        {{ user }}
-      </UiButton>
-
-      <UiButton
-        v-if="user"
-        variant="secondary"
-        class="small logout"
-        @click="logout"
-      >
-        выйти
-      </UiButton>
-
+      <template v-if="user">
+        <UiButton variant="secondary" class="small user" @click="openAccount">
+          {{ userRole === 'admin' ? 'Админка' : user }}
+        </UiButton>
+        <UiButton variant="secondary" class="small" @click="logout">выйти</UiButton>
+      </template>
       <template v-else>
         <UiButton variant="secondary" class="small" @click="router.push('/login')">войти</UiButton>
         <UiButton class="small" @click="router.push('/register')">регистрация</UiButton>
       </template>
     </div>
-
     <div class="search">
       <input v-model="query" placeholder="поиск" @keyup.enter="search" />
       <svg width="18" height="19" viewBox="0 0 18 19" @click="router.push('/filters')">
@@ -70,11 +57,10 @@ header {
   flex-direction: column;
   gap: 6px;
 }
-.top { display: flex; align-items: center; gap: 8px; }
+.top { display: flex; align-items: center; gap: 14px; }
 .logo { width: 110px; height: 61px; object-fit: cover; margin-right: auto; cursor: pointer; }
 .small { height: 32px; }
-.user { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.logout { padding: 0 12px; }
+.user { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search {
   display: flex;
   align-items: center;

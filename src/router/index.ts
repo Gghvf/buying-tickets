@@ -19,6 +19,8 @@ import ProfilePage from '../pages/ProfilePage.vue'
 import TicketPage from '../pages/TicketPage.vue'
 import RefundPage from '../pages/RefundPage.vue'
 import RefundDonePage from '../pages/RefundDonePage.vue'
+import AdminPage from '../pages/AdminPage.vue'
+import AdminMoviePage from '../pages/AdminMoviePage.vue'
 
 export const router = createRouter({
   history:
@@ -46,5 +48,7 @@ export const router = createRouter({
     { path: '/ticket', component: TicketPage },
     { path: '/refund', component: RefundPage },
     { path: '/refund/done', component: RefundDonePage },
+    { path: '/admin', component: AdminPage },
+    { path: '/admin/movie', component: AdminMoviePage },
   ],
 })

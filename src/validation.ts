@@ -1,6 +1,6 @@
 export function validateEmail(value: string): string | null {
   if (!value) return 'Введите email'
-  if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) return 'Некорректный email'
+  if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) return 'Некорректный email, например a@b.ru'
   return null
 }
 
@@ -64,8 +64,7 @@ export function validateConfirm(password: string, confirm: string): string | nul
 export function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 11)
   if (!digits) return ''
-  const head = digits[0]
-  let out = head
+  let out = digits[0]
   if (digits.length > 1) out += '(' + digits.slice(1, 4)
   if (digits.length >= 4) out += ')'
   if (digits.length > 4) out += digits.slice(4, 7)
@@ -77,4 +76,56 @@ export function formatPhone(raw: string): string {
 export function formatCard(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 16)
   return digits.match(/.{1,4}/g)?.join(' ') ?? digits
+}
+
+export function validateRentalDays(value: number): string | null {
+  if (!value) return 'Укажите длительность проката'
+  if (!Number.isInteger(value) || value < 1) return 'Минимум 1 день'
+  if (value > 31) return 'Максимум 31 день (1 месяц)'
+  return null
+}
+
+export function validateRentalRange(start: string, end: string): string | null {
+  if (!start) return 'Укажите дату начала проката'
+  if (!end) return 'Укажите дату окончания проката'
+  if (end < start) return 'Дата окончания раньше даты начала'
+  const days = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86400000) + 1
+  if (days > 31) return `Прокат не может длиться дольше 31 дня (сейчас ${days})`
+  return null
+}
+
+export function validateTitle(value: string): string | null {
+  if (!value.trim()) return 'Введите название фильма'
+  if (value.trim().length < 2) return 'Слишком короткое название'
+  return null
+}
+
+export function validateRating(value: string): string | null {
+  if (!value) return 'Введите рейтинг'
+  const n = Number(value.replace(',', '.'))
+  if (Number.isNaN(n) || n < 0 || n > 10) return 'Рейтинг от 0 до 10'
+  return null
+}
+
+export function validateYear(value: number): string | null {
+  if (!value) return 'Введите год'
+  if (value < 1900 || value > 2100) return 'Год от 1900 до 2100'
+  return null
+}
+
+export function validateDuration(value: string): string | null {
+  if (!/^\d+\sч\s\d+\sмин$/.test(value.trim())) return 'Формат: 2 ч 24 мин'
+  return null
+}
+
+export function validateRequired(value: string, label: string): string | null {
+  if (!value.trim()) return `Заполните поле «${label}»`
+  return null
+}
+
+export function validateDateWithinRental(date: string, start: string, end: string): string | null {
+  if (!date) return 'Выберите дату'
+  if (date < start) return `Прокат начинается ${start}`
+  if (date > end) return `Прокат заканчивается ${end}`
+  return null
 }
