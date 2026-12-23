@@ -108,7 +108,7 @@ export function endTime(start: string, duration: string) {
 export const MAX_RENTAL_DAYS = 31
 export const DAY_OPEN = 600
 export const DAY_CLOSE = 1440
-export const CLEAN_GAP = 15
+export const CLEAN_GAP = 20
 
 export const emptyFilters: Filters = { genres: [], ages: [], durations: [], countries: [], ratings: [] }
 
@@ -347,35 +347,34 @@ export const posterOptions = [
   '/img/novinki.png',
 ].map(asset)
 
+// сетка только на сегодня, «завтра» пустое; между сеансами 20 минут перерыва
 function seedSchedule(): ScheduleItem[] {
   const out: ScheduleItem[] = []
   let id = 1
-  for (const day of [0, 1, 2]) {
-    const cursor: Record<string, number> = {}
-    halls.forEach((h, i) => (cursor[h] = DAY_OPEN + i * 10))
-    for (let round = 0; round < 3; round++) {
-      for (const m of movies) {
-        const hall = halls.reduce((a, b) => (cursor[a] <= cursor[b] ? a : b))
-        const start = cursor[hall]
-        const end = start + durationMinutes(m.duration)
-        if (end > DAY_CLOSE - 15) {
-          cursor[hall] = 99999
-          continue
-        }
-        out.push({ id: id++, movieId: m.id, date: plusDaysISO(day), time: minutesToTime(start), hall })
-        cursor[hall] = end + CLEAN_GAP
+  const cursor: Record<string, number> = {}
+  halls.forEach((h, i) => (cursor[h] = DAY_OPEN + i * 10))
+  for (let round = 0; round < 2; round++) {
+    for (const m of movies) {
+      const hall = halls.reduce((a, b) => (cursor[a] <= cursor[b] ? a : b))
+      const start = cursor[hall]
+      const end = start + durationMinutes(m.duration)
+      if (end > DAY_CLOSE) {
+        cursor[hall] = 99999
+        continue
       }
+      out.push({ id: id++, movieId: m.id, date: plusDaysISO(0), time: minutesToTime(start), hall })
+      cursor[hall] = end + CLEAN_GAP
     }
   }
   return out
 }
 
 export const schedule = reactive<ScheduleItem[]>(
-  JSON.parse(sessionStorage.getItem('schedule2') || 'null') ?? seedSchedule(),
+  JSON.parse(sessionStorage.getItem('schedule3') || 'null') ?? seedSchedule(),
 )
 
 export function saveSchedule() {
-  sessionStorage.setItem('schedule2', JSON.stringify(schedule))
+  sessionStorage.setItem('schedule3', JSON.stringify(schedule))
 }
 
 export const statsSeed: StatItem[] = [
